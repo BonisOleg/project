@@ -271,6 +271,8 @@ class ProductAdmin(
     autocomplete_fields = ('category', 'brand', 'supplier')
     readonly_fields = ('get_image_preview', 'views_count', 'created_at', 'updated_at')
     inlines = [ProductImageInline, ProductAttributeInline]
+    # Короткий опис — простий текст (без редактора), HTML лише в повному описі
+    tinymce_fields = ('description',)
     fieldsets = (
         ('Основне', {
             'fields': (
@@ -283,7 +285,8 @@ class ProductAdmin(
         }),
         ('Ціни та наявність', {
             'fields': (
-                'price', 'old_price', 'stock_quantity', 'availability', 'sale_ends_at',
+                'price', 'old_price', 'stock_quantity', 'availability',
+                'availability_manual', 'sale_ends_at',
             ),
         }),
         ('Мітки', {
@@ -307,6 +310,15 @@ class ProductAdmin(
             'classes': ('collapse',),
         }),
     )
+
+    def save_model(self, request, obj, form, change):
+        # Змінили «Наявність» руками, а галочку не чіпали → фіксуємо ручний режим
+        if (
+            'availability' in form.changed_data
+            and 'availability_manual' not in form.changed_data
+        ):
+            obj.availability_manual = True
+        super().save_model(request, obj, form, change)
 
     @admin.display(description='Головне фото')
     def get_image_preview(self, obj):

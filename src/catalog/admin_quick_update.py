@@ -46,7 +46,8 @@ def product_quick_update(request):
         if availability not in allowed:
             return JsonResponse({'ok': False, 'error': 'Невірна наявність'}, status=400)
         product.availability = availability
-        update_fields.append('availability')
+        product.availability_manual = True  # ручний вибір не перезаписується імпортом
+        update_fields.extend(['availability', 'availability_manual'])
 
     if not update_fields:
         return JsonResponse({'ok': False, 'error': 'Немає полів для оновлення'}, status=400)

@@ -1,7 +1,6 @@
 from django import template
 from django.utils.safestring import mark_safe
-import html
-import re
+from src.core.utils.html_clean import clean_product_html, html_to_plain_text
 
 register = template.Library()
 
@@ -85,33 +84,23 @@ def format_price(value):
     return f'{value:,.2f}'.replace(',', ' ').replace('.', ',') + ' грн'
 
 
-_DANGEROUS_TAG_RE = re.compile(
-    r'<\s*(script|iframe|object|embed|form|link|meta|style)\b[^>]*>.*?</\s*\1\s*>|'
-    r'<\s*(script|iframe|object|embed|form|link|meta|style)\b[^>]*/?\s*>|'
-    r'\son\w+\s*=\s*([\'"]).*?\1|'
-    r'\s(href|src)\s*=\s*([\'"])\s*javascript:[^\'"]*\2',
-    re.IGNORECASE | re.DOTALL,
-)
-
-
 @register.filter(name='product_richtext')
 def product_richtext(value):
-    """Показує HTML-опис товару (абзаци/жирний), без видимих сирих тегів."""
-    if not value:
+    """HTML-опис товару: очищений allowlist-ом (nh3), без сирих тегів і порожніх <p>."""
+    cleaned = clean_product_html(value)
+    if not cleaned:
         return ''
-    text = str(value).strip()
-    # Якщо в БД залишився екранований HTML (&lt;p&gt;...) — розкодувати
-    for _ in range(3):
-        if '&lt;' in text or '&amp;lt;' in text:
-            text = html.unescape(text)
-        else:
-            break
-    text = _DANGEROUS_TAG_RE.sub('', text)
-    # Якщо після всього це все ще «голий» текст без тегів — зберегти переноси
-    if '<' not in text:
+    # Голий текст без тегів — зберегти переноси рядків
+    if '<' not in cleaned:
         from django.template.defaultfilters import linebreaks
-        return linebreaks(text)
-    return mark_safe(text)
+        return linebreaks(cleaned)
+    return mark_safe(cleaned)
+
+
+@register.filter(name='plain_text')
+def plain_text(value):
+    """Простий текст (теги й &nbsp; прибрані) — для короткого опису та meta."""
+    return html_to_plain_text(value)
 
 
 CATEGORY_ACCENTS = {

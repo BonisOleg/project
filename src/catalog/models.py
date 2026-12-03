@@ -3,6 +3,8 @@ from django.db.models import Avg, Count, Q
 from django.urls import reverse
 from slugify import slugify
 
+from src.core.utils.html_clean import clean_product_html, html_to_plain_text
+
 from .category_icons import (
     CATEGORY_ICON_CHOICES,
     DEFAULT_CATEGORY_COLOR,
@@ -257,6 +259,18 @@ class Product(models.Model):
     stock_quantity = models.PositiveIntegerField('Залишок', default=0)
     availability = models.CharField(
         'Наявність', max_length=20, choices=AVAILABILITY_CHOICES, default=AVAIL_IN_STOCK,
+        help_text=(
+            'Якщо змінити вручну, сайт запам’ятає вибір і імпорт його не перезапише '
+            '(автоматично ставиться галочка «Наявність вручну»).'
+        ),
+    )
+    availability_manual = models.BooleanField(
+        'Наявність вручну',
+        default=False,
+        help_text=(
+            'Увімкнено: статус наявності ставите ви, залишок з імпорту його не змінює. '
+            'Вимкніть, щоб статус знову рахувався за залишком.'
+        ),
     )
     is_active = models.BooleanField('Активний', default=True)
     is_top_sale = models.BooleanField('Хіт продажу', default=False)
@@ -308,7 +322,9 @@ class Product(models.Model):
         return reverse('catalog:product', kwargs={'slug': self.slug})
 
     def sync_availability_from_stock(self) -> None:
-        """Джерело правди для availability — stock_quantity."""
+        """Авто-режим: availability рахується із stock_quantity. Ручний режим не чіпаємо."""
+        if self.availability_manual:
+            return
         if self.stock_quantity > 0:
             self.availability = self.AVAIL_IN_STOCK
         else:
@@ -316,6 +332,9 @@ class Product(models.Model):
 
     def save(self, *args, **kwargs):
         self.sync_availability_from_stock()
+        # Опис: короткий — простий текст, повний — безпечний HTML без порожніх <p>
+        self.short_description = html_to_plain_text(self.short_description)
+        self.description = clean_product_html(self.description)
         super().save(*args, **kwargs)
 
     @property

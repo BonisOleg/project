@@ -2,7 +2,7 @@
 {% load static ui_tags %}
 
 {% block title %}{{ product.meta_title|default:product.name }} — Oyra{% endblock %}
-{% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description|plain_text }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/product_detail.css' %}?v=20260710i">
@@ -62,7 +62,7 @@
       <h1 class="product-info__title">{{ product.name }}</h1>
 
       {% if product.short_description %}
-      <p class="product-info__lead">{{ product.short_description }}</p>
+      <p class="product-info__lead">{{ product.short_description|plain_text }}</p>
       {% endif %}
 
       <div class="product-info__buybox">

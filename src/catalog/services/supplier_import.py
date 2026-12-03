@@ -428,14 +428,16 @@ def _deactivate_missing_products(supplier: Supplier, file_skus: set[str]) -> int
     """
     if not file_skus:
         return 0
-    return (
+    missing = (
         Product.objects.filter(Q(supplier=supplier) | Q(supplier__isnull=True))
         .exclude(sku__in=file_skus)
-        .update(
-            is_active=False,
-            stock_quantity=0,
-            availability=Product.AVAIL_OUT,
-        )
+    )
+    # Ручний статус наявності не перезаписуємо: лише ховаємо з вітрини
+    missing.filter(availability_manual=True).update(is_active=False)
+    return missing.filter(availability_manual=False).update(
+        is_active=False,
+        stock_quantity=0,
+        availability=Product.AVAIL_OUT,
     )
 
 
