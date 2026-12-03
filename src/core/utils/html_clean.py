@@ -8,9 +8,9 @@ import nh3
 
 ALLOWED_TAGS = {
     'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li',
-    'h2', 'h3', 'h4', 'a', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
+    'h2', 'h3', 'h4', 'a', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td',
 }
-ALLOWED_ATTRIBUTES = {'a': {'href'}}
+ALLOWED_ATTRIBUTES = {'a': {'href'}, 'img': {'src', 'alt', 'width', 'height'}}
 ALLOWED_URL_SCHEMES = {'http', 'https', 'mailto', 'tel'}
 
 _TAG_RE = re.compile(r'<[^>]+>')
