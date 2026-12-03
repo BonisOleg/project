@@ -32,11 +32,19 @@ def _unescape_html(text: str) -> str:
     return text
 
 
+_H1_OPEN_RE = re.compile(r'<h1(?=[\s>/])', re.IGNORECASE)
+_H1_CLOSE_RE = re.compile(r'</h1\s*>', re.IGNORECASE)
+
+
 def clean_product_html(raw: str | None) -> str:
-    """Безпечний HTML для опису: allowlist тегів, без порожніх <p>&nbsp;</p>."""
+    """Безпечний HTML для опису: allowlist тегів, без порожніх <p>&nbsp;</p>.
+
+    <h1> в описі стає <h2> (на сторінці товару вже є свій h1), заголовок не губиться.
+    """
     text = _unescape_html((raw or '').strip())
     if not text:
         return ''
+    text = _H1_CLOSE_RE.sub('</h2>', _H1_OPEN_RE.sub('<h2', text))
     cleaned = nh3.clean(
         text,
         tags=ALLOWED_TAGS,
@@ -62,3 +70,36 @@ def html_to_plain_text(raw: str | None, max_len: int | None = None) -> str:
     if max_len and len(text) > max_len:
         text = text[: max_len - 1].rstrip() + '…'
     return text
+
+
+_COUNTED_TAGS = ('a', 'img', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'table', 'tr', 'td', 'th')
+_GROUPS = {'strong': ('strong', 'b'), 'em': ('em', 'i')}
+_OPEN_TAG_RE = re.compile(r'<\s*([a-zA-Z0-9]+)\b[^>]*>')
+_HREF_RE = re.compile(r'<\s*a\b[^>]*\bhref\s*=\s*["\']([^"\']*)["\']', re.IGNORECASE)
+
+
+def _tag_profile(html_text: str) -> dict:
+    counts: dict[str, int] = {}
+    for name in _OPEN_TAG_RE.findall(html_text):
+        counts[name.lower()] = counts.get(name.lower(), 0) + 1
+    profile = {t: counts.get(t, 0) for t in _COUNTED_TAGS}
+    for key, names in _GROUPS.items():
+        profile[key] = sum(counts.get(n, 0) for n in names)
+    profile['hrefs'] = sorted(_HREF_RE.findall(html_text))
+    return profile
+
+
+def description_loss(old_raw: str | None, new_html: str) -> list[str]:
+    """Що саме пропало б при заміні old → new. Порожній список = безпечно."""
+    problems: list[str] = []
+    old_text = html_to_plain_text(old_raw)
+    new_text = html_to_plain_text(new_html)
+    if old_text != new_text:
+        problems.append('видимий текст відрізняється')
+    old_norm = _H1_CLOSE_RE.sub('</h2>', _H1_OPEN_RE.sub('<h2', _unescape_html(old_raw or '')))
+    old_p, new_p = _tag_profile(old_norm), _tag_profile(new_html)
+    for key, old_val in old_p.items():
+        if old_val != new_p[key]:
+            problems.append(f'{key}: {old_val if key != "hrefs" else len(old_val)}→'
+                            f'{new_p[key] if key != "hrefs" else len(new_p[key])}')
+    return problems
