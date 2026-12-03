@@ -37,6 +37,7 @@ _DIV_MARK = '\u2039\u2039BR\u203a\u203a'
 _DIV_MARK_RE = re.compile(r'(?:\s*' + re.escape(_DIV_MARK) + r')+')
 _BLOCK_START = r'(?:<(?:p|ul|ol|li|h[2-4]|table|tr|td|th)\b)'
 _BLOCK_END = r'(?:</(?:p|ul|ol|li|h[2-4]|table|tr|td|th)>)'
+_BROKEN_TAG_RE = re.compile(r'(</?[a-zA-Z][a-zA-Z0-9]*)(?=<)')
 _H1_OPEN_RE = re.compile(r'<h1(?=[\s>/])', re.IGNORECASE)
 _H1_CLOSE_RE = re.compile(r'</h1\s*>', re.IGNORECASE)
 
@@ -49,6 +50,8 @@ def clean_product_html(raw: str | None) -> str:
     text = _unescape_html((raw or '').strip())
     if not text:
         return ''
+    # Зламані теги з вигрузок: «</p<p>» → «</p><p>» (інакше абзаци склеюються)
+    text = _BROKEN_TAG_RE.sub(r'\1>', text)
     text = _H1_CLOSE_RE.sub('</h2>', _H1_OPEN_RE.sub('<h2', text))
     # Закриття <div> — це межа блоку: без пробілу слова злипаються («…відновленнюХарактеристики»)
     text = _DIV_CLOSE_RE.sub(_DIV_MARK, text)
