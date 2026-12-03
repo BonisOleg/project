@@ -32,6 +32,11 @@ def _unescape_html(text: str) -> str:
     return text
 
 
+_DIV_CLOSE_RE = re.compile(r'</div\s*>', re.IGNORECASE)
+_DIV_MARK = '\u2039\u2039BR\u203a\u203a'
+_DIV_MARK_RE = re.compile(r'(?:\s*' + re.escape(_DIV_MARK) + r')+')
+_BLOCK_START = r'(?:<(?:p|ul|ol|li|h[2-4]|table|tr|td|th)\b)'
+_BLOCK_END = r'(?:</(?:p|ul|ol|li|h[2-4]|table|tr|td|th)>)'
 _H1_OPEN_RE = re.compile(r'<h1(?=[\s>/])', re.IGNORECASE)
 _H1_CLOSE_RE = re.compile(r'</h1\s*>', re.IGNORECASE)
 
@@ -45,12 +50,20 @@ def clean_product_html(raw: str | None) -> str:
     if not text:
         return ''
     text = _H1_CLOSE_RE.sub('</h2>', _H1_OPEN_RE.sub('<h2', text))
+    # Закриття <div> — це межа блоку: без пробілу слова злипаються («…відновленнюХарактеристики»)
+    text = _DIV_CLOSE_RE.sub(_DIV_MARK, text)
     cleaned = nh3.clean(
         text,
         tags=ALLOWED_TAGS,
         attributes=ALLOWED_ATTRIBUTES,
         url_schemes=ALLOWED_URL_SCHEMES,
         link_rel='noopener noreferrer nofollow',
+    )
+    # Межа колишнього <div>: <br> між рядками тексту, нічого — біля абзаців/списків
+    cleaned = re.sub(
+        r'(' + _BLOCK_END + r'\s*)?((?:\s*' + re.escape(_DIV_MARK) + r')+)(\s*' + _BLOCK_START + r')?',
+        lambda m: (m.group(1) or '') + ('' if (m.group(1) or m.group(3)) else '<br>') + (m.group(3) or ''),
+        cleaned,
     )
     # Кілька проходів: вкладені порожні теги (<p><strong> </strong></p>)
     for _ in range(3):
@@ -99,6 +112,8 @@ def description_loss(old_raw: str | None, new_html: str) -> list[str]:
     old_norm = _H1_CLOSE_RE.sub('</h2>', _H1_OPEN_RE.sub('<h2', _unescape_html(old_raw or '')))
     old_p, new_p = _tag_profile(old_norm), _tag_profile(new_html)
     for key, old_val in old_p.items():
+        if key in _GROUPS and new_p[key] >= old_val:
+            continue  # парсер міг розділити <strong> навколо абзаців: жирного не менше
         if old_val != new_p[key]:
             problems.append(f'{key}: {old_val if key != "hrefs" else len(old_val)}→'
                             f'{new_p[key] if key != "hrefs" else len(new_p[key])}')
