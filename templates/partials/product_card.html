@@ -3,7 +3,7 @@
   <div class="product-card__media-wrap">
     <a href="{{ product.get_absolute_url }}" class="product-card__media">
       {% if product.main_image %}
-      <img src="{{ product.main_image.image.url }}" alt="{{ product.main_image.alt_text|default:product.name }}" width="400" height="400" loading="lazy" decoding="async">
+      <img src="{{ product.main_image.image.url }}" alt="{{ product.main_image.alt_text|default:product.name }}" width="400" height="400" {% if eager %}loading="eager"{% if eager_high %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %} decoding="async">
       {% else %}
       <div class="product-card__placeholder" aria-hidden="true"></div>
       {% endif %}

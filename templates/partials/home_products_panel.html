@@ -1,7 +1,7 @@
 {% load oyra_content ui_tags %}
 <div class="section__header">
   <h2 class="section__title">{% block_plain 'home' 'products_section_title' %}</h2>
-  <div class="tabs" role="tablist">
+  <div class="tabs">
     <a href="?tab=top"
        class="tabs__btn {% if active_tab == 'top' %}is-active{% endif %}"
        hx-get="{% url 'core:home' %}?tab=top"

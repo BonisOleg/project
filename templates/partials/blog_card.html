@@ -1,7 +1,7 @@
 <article class="blog-card">
   <a href="{{ post.get_absolute_url }}" class="blog-card__media" tabindex="-1" aria-hidden="true">
     {% if post.image %}
-    <img src="{{ post.image.url }}" alt="" loading="lazy" decoding="async">
+    <img src="{{ post.image.url }}" alt="" width="800" height="450" loading="lazy" decoding="async">
     {% else %}
     <span class="blog-card__placeholder" aria-hidden="true"></span>
     {% endif %}

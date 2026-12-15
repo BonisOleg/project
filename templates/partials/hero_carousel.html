@@ -20,9 +20,9 @@
     </button>
   </div>
 
-  <div class="hero-carousel__dots" role="tablist" aria-label="Слайди hero">
+  <div class="hero-carousel__dots" aria-label="Слайди hero">
     {% for slide in hero_slides %}
-    <button type="button" class="hero-carousel__dot{% if forloop.first %} is-active{% endif %}" data-hero-carousel-dot aria-label="Слайд {{ forloop.counter }}" {% if forloop.first %}aria-selected="true"{% else %}aria-selected="false"{% endif %}></button>
+    <button type="button" class="hero-carousel__dot{% if forloop.first %} is-active{% endif %}" data-hero-carousel-dot aria-label="Слайд {{ forloop.counter }}" {% if forloop.first %}aria-current="true"{% endif %}></button>
     {% endfor %}
   </div>
   {% endif %}

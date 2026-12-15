@@ -1,10 +1,10 @@
 import { initDrawer } from './modules/drawer.js';
 import { initReveal } from './modules/reveal.js';
-import { initSafariFix } from './modules/safari_fix.js?v=20260701';
+import { initSafariFix } from './modules/safari_fix.js?v=20261215';
 import { initCookies } from './modules/cookies.js';
 import { initProductTabs } from './modules/product_tabs.js';
 import { initGallery } from './modules/gallery.js';
-import { initHeroCarousel } from './modules/hero_carousel.js?v=20260703f';
+import { initHeroCarousel } from './modules/hero_carousel.js?v=20261215';
 import { initHomeTabs } from './modules/home_tabs.js';
 import { initProductScroll } from './modules/product_scroll.js';
 import { initCategoryScroll } from './modules/category_scroll.js';

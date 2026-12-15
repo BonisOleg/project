@@ -1,6 +1,6 @@
 <div class="product-grid{% if current_view == 'list' %} product-grid--list{% endif %}">
   {% for product in products %}
-    {% include 'partials/product_card.html' %}
+    {% if forloop.counter == 1 %}{% include 'partials/product_card.html' with eager=True eager_high=True %}{% elif forloop.counter <= 4 %}{% include 'partials/product_card.html' with eager=True %}{% else %}{% include 'partials/product_card.html' %}{% endif %}
   {% empty %}
     <p>Товарів не знайдено.</p>
   {% endfor %}

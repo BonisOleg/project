@@ -17,14 +17,13 @@
   <div class="product-detail__main">
     <div class="product-gallery">
       {% if product.images.exists %}
-      <div class="product-gallery__thumbs" role="list">
+      <div class="product-gallery__thumbs">
         {% for img in product.images.all %}
         <button
           type="button"
           class="product-gallery__thumb {% if product.main_image and img.pk == product.main_image.pk %}is-active{% elif not product.main_image and forloop.first %}is-active{% endif %}"
           data-src="{{ img.image.url }}"
           aria-label="Мініатюра {{ forloop.counter }}"
-          role="listitem"
         >
           <img src="{{ img.image.url }}" alt="" width="64" height="64" loading="lazy" decoding="async">
         </button>
@@ -103,7 +102,7 @@
   </div>
 
   <div class="product-detail__tabs product-tabs">
-    <div class="product-tabs__nav" role="tablist">
+    <div class="product-tabs__nav">
       <button type="button" class="product-tabs__btn is-active" data-tab="desc">Опис</button>
       <button type="button" class="product-tabs__btn" data-tab="specs">Характеристики</button>
       <button type="button" class="product-tabs__btn" data-tab="reviews">Відгуки</button>

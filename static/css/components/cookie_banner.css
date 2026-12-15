@@ -15,37 +15,36 @@
   bottom: 0;
   z-index: var(--z-toast);
   width: 100%;
-  padding: 0 var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  padding-bottom: calc(var(--sp-2) + var(--safe-bottom));
   background: #0a0908;
   color: var(--c-text-inverse);
   border-top: 1px solid rgba(255, 201, 60, 0.2);
   opacity: 0;
-  transform: translateY(0.75rem);
-  max-height: 0;
-  overflow: hidden;
+  visibility: hidden;
+  transform: translateY(calc(100% + 0.75rem));
   pointer-events: none;
+  /* Лише transform/opacity: без анімації висоти й відступів — нуль layout shift */
   transition:
     opacity var(--t-slow),
     transform var(--t-slow),
-    max-height var(--t-slow),
-    padding var(--t-slow);
+    visibility 0s linear var(--t-slow);
 }
 
 .cookie-banner.is-visible {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
-  max-height: 6rem;
-  padding: var(--sp-2) var(--sp-4);
-  padding-bottom: calc(var(--sp-2) + var(--safe-bottom));
   pointer-events: auto;
+  transition:
+    opacity var(--t-slow),
+    transform var(--t-slow),
+    visibility 0s;
 }
 
 .cookie-banner.is-hiding {
   opacity: 0;
-  transform: translateY(0.5rem);
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
+  transform: translateY(calc(100% + 0.5rem));
   pointer-events: none;
 }
 
@@ -114,7 +113,7 @@
 }
 
 @media (max-width: 1023px) {
-  .cookie-banner.is-visible {
+  .cookie-banner {
     padding-bottom: calc(var(--sp-2) + var(--bottom-nav-h) + var(--safe-bottom));
   }
 }
@@ -122,7 +121,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cookie-banner {
     transform: none;
-    transition: opacity var(--t-fast), max-height var(--t-fast);
+    transition: opacity var(--t-fast), visibility 0s linear var(--t-fast);
   }
 
   .cookie-banner.is-visible,

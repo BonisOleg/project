@@ -29,7 +29,7 @@ export function initHeroCarousel() {
     dots.forEach((dot, dotIndex) => {
       const isActive = dotIndex === nextIndex;
       dot.classList.toggle('is-active', isActive);
-      dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      if (isActive) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
     });
     current = nextIndex;
   }
