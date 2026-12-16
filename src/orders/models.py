@@ -101,6 +101,9 @@ class Order(models.Model):
         verbose_name = 'Замовлення'
         verbose_name_plural = 'Замовлення'
         ordering = ['-created_at']
+        permissions = [
+            ('export_orders', 'Може вивантажувати замовлення'),
+        ]
 
     def __str__(self):
         return self.order_number
